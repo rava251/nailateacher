@@ -1,4 +1,7 @@
+import secrets
+
 from django.conf import settings
+from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
@@ -7,10 +10,51 @@ from django.utils import timezone
 
 # ---------- Общие справочники ----------
 
-class Audience(models.TextChoices):
-    KIDS = "kids", "Малышам"
-    SCHOOL = "school", "Школьникам"
-    ALL = "all", "Всем"
+class Grade(models.IntegerChoices):
+    """Разделы сайта. Чтобы добавить 5 класс, допиши строку и выполни makemigrations + migrate."""
+    PRESCHOOL = 0, "Дошкольникам"
+    FIRST = 1, "1 класс"
+    SECOND = 2, "2 класс"
+    THIRD = 3, "3 класс"
+    FOURTH = 4, "4 класс"
+
+
+class GradeQuerySet(models.QuerySet):
+    def for_grade(self, grade):
+        """Всё, что подходит классу: номер попадает в диапазон «с … по …»."""
+        return self.filter(grade_from__lte=grade, grade_to__gte=grade)
+
+
+class GradeRange(models.Model):
+    """
+    Общая часть для заданий, тестов, книг и методичек: для каких классов материал.
+    Модель абстрактная: своей таблицы нет, поля просто добавляются в каждую из них.
+    """
+    grade_from = models.PositiveSmallIntegerField("С какого класса", choices=Grade.choices, default=min(Grade.values))
+    grade_to = models.PositiveSmallIntegerField("По какой класс", choices=Grade.choices, default=max(Grade.values))
+
+    objects = GradeQuerySet.as_manager()
+
+    class Meta:
+        abstract = True
+
+    def clean(self):
+        super().clean()
+        if self.grade_from is not None and self.grade_to is not None and self.grade_from > self.grade_to:
+            raise ValidationError({"grade_to": "Этот класс не может быть младше, чем «с какого класса»."})
+
+    @property
+    @admin.display(description="Для кого")
+    def grades_label(self):
+        """Подпись на карточке: «Всем», «2 класс», «1–2 класс»."""
+        low, high = self.grade_from, self.grade_to
+        if low == min(Grade.values) and high == max(Grade.values):
+            return "Всем"
+        if low == high:
+            return Grade(low).label
+        if low == Grade.PRESCHOOL:
+            return f"Дошкольникам – {high} класс"
+        return f"{low}–{high} класс"
 
 
 class Subject(models.TextChoices):
@@ -35,16 +79,80 @@ def validate_file_size(file):
 file_validators = [FileExtensionValidator(ALLOWED_EXTENSIONS), validate_file_size]
 
 
+# ---------- Группы учеников ----------
+
+# В коде только буквы, которые одинаково выглядят по-русски и по-английски, и цифры без 0 и 1.
+# Поэтому ребёнок может набрать код в любой раскладке.
+CODE_ALPHABET = "ABEKMHPCTX23456789"
+CODE_LENGTH = 6
+CYRILLIC_TO_LATIN = str.maketrans("АВЕКМНРСТХ", "ABEKMHPCTX")
+
+
+def make_group_code():
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+
+
+def normalize_code(text):
+    """«авек 23» → «ABEK23»: убираем пробелы и дефисы, русские буквы меняем на латинские."""
+    return "".join(text.split()).replace("-", "").upper().translate(CYRILLIC_TO_LATIN)
+
+
+class StudyGroup(models.Model):
+    name = models.CharField("Название группы", max_length=60, help_text="Например: 2 «Б» или «Подготовка к школе»")
+    grade = models.PositiveSmallIntegerField("Класс", choices=Grade.choices, default=Grade.FIRST)
+    code = models.CharField("Код для входа", max_length=CODE_LENGTH, unique=True, default=make_group_code, editable=False)
+    students = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="study_groups", verbose_name="Ученики",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="groups_created", verbose_name="Учитель",
+    )
+    created_at = models.DateTimeField("Создана", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Группа учеников"
+        verbose_name_plural = "Группы учеников"
+        ordering = ["grade", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_grade_display()})"
+
+    def change_code(self):
+        """Новый код. Старый сразу перестаёт работать, ученики остаются в группе."""
+        self.code = make_group_code()
+        self.save(update_fields=["code"])
+
+
 # ---------- Задания и сданные работы ----------
 
-class Assignment(models.Model):
+class AssignmentQuerySet(GradeQuerySet):
+    def visible_to(self, user):
+        """
+        Какие задания видит человек:
+        - учитель — все опубликованные;
+        - ученик — общие, задания своих групп и те, по которым он уже сдал работу;
+        - гость — только общие (без группы).
+        """
+        from .roles import is_teacher
+        items = self.filter(is_published=True).select_related("group").prefetch_related("files")
+        if is_teacher(user):
+            return items
+        allowed = models.Q(group__isnull=True)
+        if user.is_authenticated:
+            allowed |= models.Q(group__in=user.study_groups.all())
+            allowed |= models.Q(pk__in=user.submissions.values("assignment"))
+        return items.filter(allowed)
+
+
+class Assignment(GradeRange):
     title = models.CharField("Название", max_length=120)
     subject = models.CharField("Предмет", max_length=20, choices=Subject.choices, default=Subject.MATH)
-    audience = models.CharField("Для кого", max_length=10, choices=Audience.choices, default=Audience.SCHOOL)
     description = models.TextField("Что нужно сделать")
-    attachment = models.FileField(
-        "Файл к заданию", upload_to="assignments/", blank=True, validators=file_validators,
-        help_text="Необязательно: картинка, PDF или документ",
+    group = models.ForeignKey(
+        StudyGroup, on_delete=models.PROTECT, null=True, blank=True,   # PROTECT: группу с заданиями не удалить случайно
+        related_name="assignments", verbose_name="Группа",
+        help_text="Если выбрать группу, задание увидят только её ученики. Класс возьмётся из группы.",
     )
     deadline = models.DateField("Сдать до")
     is_published = models.BooleanField("Опубликовано", default=True)
@@ -53,6 +161,8 @@ class Assignment(models.Model):
         related_name="assignments_created", verbose_name="Автор",
     )
     created_at = models.DateTimeField("Создано", auto_now_add=True)
+
+    objects = AssignmentQuerySet.as_manager()
 
     class Meta:
         verbose_name = "Задание"
@@ -68,6 +178,20 @@ class Assignment(models.Model):
     @property
     def is_overdue(self):
         return self.deadline < timezone.localdate()
+
+
+class AssignmentFile(models.Model):
+    """Файл к заданию. Их может быть несколько."""
+    assignment = models.ForeignKey(Assignment, on_delete=models.CASCADE, related_name="files", verbose_name="Задание")
+    file = models.FileField("Файл", upload_to="assignments/", validators=file_validators)
+
+    class Meta:
+        verbose_name = "Файл к заданию"
+        verbose_name_plural = "Файлы к заданию"
+        ordering = ["id"]
+
+    def __str__(self):
+        return self.file.name.rsplit("/", 1)[-1]
 
 
 class Submission(models.Model):
@@ -104,7 +228,7 @@ class Submission(models.Model):
 
 # ---------- Методички и учебники ----------
 
-class Material(models.Model):
+class Material(GradeRange):
     class Kind(models.TextChoices):
         TEXTBOOK = "textbook", "Учебник"
         METHOD = "method", "Методичка"
@@ -114,7 +238,6 @@ class Material(models.Model):
     title = models.CharField("Название", max_length=150)
     kind = models.CharField("Тип", max_length=12, choices=Kind.choices, default=Kind.METHOD)
     subject = models.CharField("Предмет", max_length=20, choices=Subject.choices, default=Subject.MATH)
-    audience = models.CharField("Для кого", max_length=10, choices=Audience.choices, default=Audience.ALL)
     description = models.TextField("Описание", blank=True)
     file = models.FileField("Файл", upload_to="materials/", validators=file_validators)
     uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Загрузил")
@@ -135,15 +258,9 @@ class Material(models.Model):
 
 # ---------- Книжная полка ----------
 
-class Book(models.Model):
-    class Age(models.TextChoices):
-        KIDS = "kids", "Малышам"
-        GRADE_1_2 = "1-2", "1–2 класс"
-        GRADE_3_4 = "3-4", "3–4 класс"
-
+class Book(GradeRange):
     title = models.CharField("Название", max_length=150)
     author = models.CharField("Автор", max_length=100)
-    age = models.CharField("Возраст", max_length=5, choices=Age.choices, default=Age.KIDS)
     note = models.CharField("Почему стоит прочитать", max_length=200, blank=True)
     emoji = models.CharField("Эмодзи для обложки", max_length=8, default="📘")
     color = models.CharField("Цвет обложки", max_length=7, default="#D8F0E6", help_text="Например #FFD9C7")
@@ -160,10 +277,9 @@ class Book(models.Model):
 
 # ---------- Тесты ----------
 
-class Quiz(models.Model):
+class Quiz(GradeRange):
     title = models.CharField("Название", max_length=120)
     subject = models.CharField("Предмет", max_length=20, choices=Subject.choices, default=Subject.MATH)
-    audience = models.CharField("Для кого", max_length=10, choices=Audience.choices, default=Audience.SCHOOL)
     description = models.CharField("Короткое описание", max_length=200, blank=True)
     emoji = models.CharField("Эмодзи", max_length=8, default="🧩")
     is_published = models.BooleanField("Опубликован", default=True)
@@ -172,7 +288,7 @@ class Quiz(models.Model):
     class Meta:
         verbose_name = "Тест"
         verbose_name_plural = "Тесты"
-        ordering = ["subject", "title"]
+        ordering = ["grade_from", "subject", "title"]
 
     def __str__(self):
         return self.title

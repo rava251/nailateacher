@@ -1,0 +1,5 @@
+{# Выбор класса. Тег querystring меняет в адресе только klass, остальные фильтры сохраняются. #}
+<div class="chips reveal" role="group" aria-label="Класс">
+  <a href="{% querystring klass=None %}" class="chip {% if grade is None %}active{% endif %}">Все</a>
+  {% for value, label in grades %}<a href="{% querystring klass=value %}" class="chip {% if grade == value %}active{% endif %}">{{ label }}</a>{% endfor %}
+</div>

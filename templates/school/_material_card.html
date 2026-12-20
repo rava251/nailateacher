@@ -1,0 +1,9 @@
+<article class="material reveal tilt">
+  <span class="ext">{{ m.extension }}</span>
+  <div class="material-body">
+    <p class="task-meta"><span class="subj">{{ m.get_kind_display }}</span><span>· {{ m.get_subject_display }}</span><span>· {{ m.grades_label }}</span></p>
+    <h3>{{ m.title }}</h3>
+    {% if m.description %}<p>{{ m.description }}</p>{% endif %}
+  </div>
+  {% if user.is_authenticated %}<a href="{% url 'material_file' m.pk %}" class="btn btn-sm btn-dark">Скачать</a>{% endif %}
+</article>

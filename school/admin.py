@@ -5,7 +5,7 @@
 """
 from django.contrib import admin
 
-from .models import Assignment, Book, Choice, Material, Question, Quiz, QuizAttempt, Submission
+from .models import Assignment, AssignmentFile, Book, Choice, Material, Question, Quiz, QuizAttempt, StudyGroup, Submission
 
 admin.site.site_header = "Класс Наили — администрирование"
 admin.site.site_title = "Класс Наили"
@@ -20,13 +20,26 @@ class SubmissionInline(admin.TabularInline):
     show_change_link = True
 
 
+class AssignmentFileInline(admin.TabularInline):
+    model = AssignmentFile
+    extra = 1
+
+
+@admin.register(StudyGroup)
+class StudyGroupAdmin(admin.ModelAdmin):
+    list_display = ("name", "grade", "code", "created_by")
+    list_filter = ("grade",)
+    readonly_fields = ("code",)
+    filter_horizontal = ("students",)
+
+
 @admin.register(Assignment)
 class AssignmentAdmin(admin.ModelAdmin):
-    list_display = ("title", "subject", "audience", "deadline", "is_published", "submissions_count")
-    list_filter = ("subject", "audience", "is_published")
+    list_display = ("title", "subject", "grades_label", "group", "deadline", "is_published", "submissions_count")
+    list_filter = ("subject", "grade_from", "group", "is_published")
     search_fields = ("title", "description")
     date_hierarchy = "deadline"
-    inlines = [SubmissionInline]
+    inlines = [AssignmentFileInline, SubmissionInline]
 
     @admin.display(description="Сдано работ")
     def submissions_count(self, obj):
@@ -48,15 +61,15 @@ class SubmissionAdmin(admin.ModelAdmin):
 
 @admin.register(Material)
 class MaterialAdmin(admin.ModelAdmin):
-    list_display = ("title", "kind", "subject", "audience", "created_at")
-    list_filter = ("kind", "subject", "audience")
+    list_display = ("title", "kind", "subject", "grades_label", "created_at")
+    list_filter = ("kind", "subject", "grade_from")
     search_fields = ("title", "description")
 
 
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "age", "order")
-    list_filter = ("age",)
+    list_display = ("title", "author", "grades_label", "order")
+    list_filter = ("grade_from",)
     list_editable = ("order",)
     search_fields = ("title", "author")
 
@@ -81,8 +94,8 @@ class QuestionInline(admin.StackedInline):
 
 @admin.register(Quiz)
 class QuizAdmin(admin.ModelAdmin):
-    list_display = ("title", "subject", "audience", "is_published", "questions_count")
-    list_filter = ("subject", "audience", "is_published")
+    list_display = ("title", "subject", "grades_label", "is_published", "questions_count")
+    list_filter = ("subject", "grade_from", "is_published")
     inlines = [QuestionInline]
 
     @admin.display(description="Вопросов")

@@ -5,13 +5,9 @@
 
 <section class="section section-tight">
   <div class="filters reveal">
-    <div class="chips">
-      <a href="?" class="chip {% if not audience %}active{% endif %}">Все</a>
-      <a href="?for=kids{% if subject %}&subject={{ subject }}{% endif %}" class="chip {% if audience == 'kids' %}active{% endif %}">Малышам</a>
-      <a href="?for=school{% if subject %}&subject={{ subject }}{% endif %}" class="chip {% if audience == 'school' %}active{% endif %}">Школьникам</a>
-    </div>
+    {% include "partials/grade_chips.html" %}
     <form method="get" class="select-form">
-      {% if audience %}<input type="hidden" name="for" value="{{ audience }}">{% endif %}
+      {% if grade is not None %}<input type="hidden" name="klass" value="{{ grade }}">{% endif %}
       <select name="subject" onchange="this.form.submit()" aria-label="Предмет">
         <option value="">Все предметы</option>
         {% for value, label in subjects %}<option value="{{ value }}" {% if subject == value %}selected{% endif %}>{{ label }}</option>{% endfor %}

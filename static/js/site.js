@@ -22,8 +22,9 @@
     burger.classList.toggle('open');
     nav.classList.toggle('open');
   });
+  // закрываем меню при нажатии мимо него или на любую ссылку в нём
   document.addEventListener('click', (e) => {
-    if (nav?.classList.contains('open') && !e.target.closest('#nav, #burger')) {
+    if (nav?.classList.contains('open') && (e.target.closest('#nav a') || !e.target.closest('#nav, #burger'))) {
       burger.classList.remove('open');
       nav.classList.remove('open');
     }
@@ -178,23 +179,6 @@
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (e) => {
       if (!confirm(form.dataset.confirm)) e.preventDefault();
-    });
-  });
-
-  /* ---------- Фильтр без перезагрузки (книжная полка) ---------- */
-  document.querySelectorAll('[data-filter-group]').forEach((group) => {
-    const target = document.querySelector(`[data-filter-target="${group.dataset.filterGroup}"]`);
-    group.addEventListener('click', (e) => {
-      const chip = e.target.closest('[data-filter]');
-      if (!chip || !target) return;
-      group.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
-      const value = chip.dataset.filter;
-      const update = () => target.querySelectorAll('[data-filter-item]').forEach((item) => {
-        item.classList.toggle('filtered-out', value !== 'all' && item.dataset.filterItem !== value);
-      });
-      // плавная перестановка карточек, если браузер умеет View Transitions
-      if (document.startViewTransition && !reduceMotion) document.startViewTransition(update);
-      else update();
     });
   });
 

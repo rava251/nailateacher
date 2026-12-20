@@ -11,10 +11,10 @@
     <tbody>
     {% for a in assignments %}
       <tr>
-        <td><b>{{ a.title }}</b>{% if not a.is_published %} <span class="badge badge-muted">черновик</span>{% endif %}<br><small class="muted">{{ a.get_audience_display }}</small></td>
+        <td><b>{{ a.title }}</b>{% if not a.is_published %} <span class="badge badge-muted">черновик</span>{% endif %}<br><small class="muted">{% if a.group %}🎒 {{ a.group.name }}{% else %}{{ a.grades_label }} · видно всем{% endif %}</small></td>
         <td>{{ a.get_subject_display }}</td>
         <td>{{ a.deadline|date:"j E" }}</td>
-        <td>{{ a.total }}{% if a.unchecked %} <span class="badge badge-wait">{{ a.unchecked }} новых</span>{% endif %}</td>
+        <td><a href="{% url 'teacher_assignment_status' a.pk %}" title="Кто сдал">{{ a.total }}</a>{% if a.unchecked %} <span class="badge badge-wait">новых: {{ a.unchecked }}</span>{% endif %}</td>
         <td class="actions">
           <a href="{% url 'teacher_assignment_edit' a.pk %}" class="btn btn-sm btn-ghost">Изменить</a>
           <form method="post" action="{% url 'teacher_assignment_delete' a.pk %}" data-confirm="Удалить задание «{{ a.title }}» вместе со сданными работами?">

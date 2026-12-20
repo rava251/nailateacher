@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ grade_label }}{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with kicker="твой раздел" title=grade_label lead="Задания, тесты, книги и материалы, которые подходят именно тебе." %}
+
+<section class="section section-tight">
+  <nav class="chips reveal" aria-label="Другие разделы">
+    {% for value, label in grades %}<a href="{% url 'grade' value %}" class="chip {% if grade == value %}active{% endif %}">{{ label }}</a>{% endfor %}
+  </nav>
+
+  <div class="section-head section-head-row grade-block">
+    <h2>📝 Задания</h2>
+    <a href="{% url 'assignment_list' %}?klass={{ grade }}" class="btn btn-sm btn-ghost">Все задания →</a>
+  </div>
+  <div class="task-list">
+    {% for a in assignments %}{% include "school/_task_card.html" %}{% empty %}<div class="empty"><span>🎉</span><p>Новых заданий нет — можно отдыхать!</p></div>{% endfor %}
+  </div>
+
+  <div class="section-head section-head-row grade-block">
+    <h2>🧩 Тесты</h2>
+    <a href="{% url 'games' %}" class="btn btn-sm btn-ghost">Поиграть в мини-игры →</a>
+  </div>
+  <div class="cards-3">
+    {% for q in quizzes %}{% include "school/_quiz_card.html" %}{% empty %}<div class="empty"><span>🧩</span><p>Тесты скоро появятся.</p></div>{% endfor %}
+  </div>
+
+  <div class="section-head section-head-row grade-block"><h2>📚 Книги</h2></div>
+  <div class="books">
+    {% for book in books %}{% include "school/_book_card.html" %}{% empty %}<div class="empty"><span>📚</span><p>Книги скоро появятся.</p></div>{% endfor %}
+  </div>
+
+  {% if materials %}
+  <div class="section-head section-head-row grade-block"><h2>📂 Методички</h2></div>
+  <div class="materials">{% for m in materials %}{% include "school/_material_card.html" %}{% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}

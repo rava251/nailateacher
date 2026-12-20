@@ -1,0 +1,10 @@
+<a href="{{ q.get_absolute_url }}" class="quiz-card reveal tilt">
+  <span class="quiz-emoji">{{ q.emoji }}</span>
+  <h3>{{ q.title }}</h3>
+  <p>{{ q.description }}</p>
+  <div class="quiz-foot">
+    <span class="pill">{{ q.grades_label }}</span>
+    <span class="pill">Вопросов: {{ q.n }}</span>
+    {% if q.best is not None %}<span class="pill pill-ok">Лучший: {{ q.best }}%</span>{% endif %}
+  </div>
+</a>

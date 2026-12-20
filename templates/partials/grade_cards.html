@@ -1,0 +1,8 @@
+<div class="grade-cards">
+  {% for value, label in grades %}
+  <a href="{% url 'grade' value %}" class="grade-card grade-{{ value }} reveal">
+    <span class="grade-num">{% if value == 0 %}🧸{% else %}{{ value }}{% endif %}</span>
+    <b>{{ label }}</b>
+  </a>
+  {% endfor %}
+</div>

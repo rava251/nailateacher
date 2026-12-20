@@ -15,8 +15,8 @@
     <h1 class="hero-title split">Учимся с&nbsp;интересом и&nbsp;<span class="marker">удовольствием</span></h1>
     <p class="hero-lead reveal">Домашние задания, тесты, мини-игры, методички и любимые книжки — всё в одном классе.</p>
     <div class="hero-cta reveal">
-      <a href="{% url 'assignment_list' %}?for=kids" class="btn btn-lg btn-peach magnetic">Малышам</a>
-      <a href="{% url 'assignment_list' %}?for=school" class="btn btn-lg btn-dark magnetic">Школьникам →</a>
+      <a href="{% url 'grade' 0 %}" class="btn btn-lg btn-peach magnetic">Дошкольникам</a>
+      <a href="#klassy" class="btn btn-lg btn-dark magnetic">Школьникам →</a>
     </div>
 
     <div class="stats reveal">
@@ -49,6 +49,15 @@
     {% for _ in "12" %}{% for s in subjects %}<span>{{ s }}</span><span class="dot">✦</span>{% endfor %}{% endfor %}
   </div>
 </div>
+
+<!-- ============ ВЫБОР КЛАССА ============ -->
+<section class="section" id="klassy">
+  <div class="section-head">
+    <p class="kicker hand reveal">кто ты?</p>
+    <h2 class="reveal">Выбери свой раздел</h2>
+  </div>
+  {% include "partials/grade_cards.html" %}
+</section>
 
 <!-- ============ БЕНТО-СЕТКА РАЗДЕЛОВ ============ -->
 <section class="section">
@@ -137,12 +146,7 @@
   </div>
   <div class="cards-3">
     {% for q in quizzes %}
-    <a href="{{ q.get_absolute_url }}" class="quiz-card reveal tilt">
-      <span class="quiz-emoji">{{ q.emoji }}</span>
-      <h3>{{ q.title }}</h3>
-      <p>{{ q.description }}</p>
-      <span class="pill">{{ q.n }} вопросов</span>
-    </a>
+    {% include "school/_quiz_card.html" %}
     {% endfor %}
   </div>
 </section>

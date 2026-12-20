@@ -24,11 +24,13 @@
 
       <nav class="nav" id="nav">
         {% url 'assignment_list' as u_tasks %}{% url 'quiz_list' as u_quiz %}{% url 'games' as u_games %}{% url 'material_list' as u_mat %}{% url 'book_list' as u_books %}
+        <a href="{% url 'home' %}#klassy" {% if request.resolver_match.url_name == 'grade' %}class="active"{% endif %}>Классы</a>
         <a href="{{ u_tasks }}" {% if request.path == u_tasks %}class="active"{% endif %}>Задания</a>
         <a href="{{ u_quiz }}" {% if request.path == u_quiz %}class="active"{% endif %}>Тесты</a>
         <a href="{{ u_games }}" {% if request.path == u_games %}class="active"{% endif %}>Игры</a>
         <a href="{{ u_mat }}" {% if request.path == u_mat %}class="active"{% endif %}>Методички</a>
         <a href="{{ u_books }}" {% if request.path == u_books %}class="active"{% endif %}>Книги</a>
+        {% if user.is_authenticated and not is_teacher %}<a href="{% url 'my_groups' %}" {% if request.resolver_match.url_name == 'my_groups' or request.resolver_match.url_name == 'group_detail' %}class="active"{% endif %}>Мои группы</a>{% endif %}
         {% if user.is_authenticated %}
           <a href="{% url 'diary' %}" class="nav-mobile-only">Мой дневник</a>
           {% if is_teacher %}<a href="{% url 'teacher_dashboard' %}" class="nav-mobile-only">Кабинет учителя</a>{% endif %}

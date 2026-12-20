@@ -3,19 +3,12 @@
 {% block content %}
 {% include "partials/page_head.html" with kicker="проверь себя" title="Тесты" lead="Короткие тесты по предметам. Войди в аккаунт — и результаты сохранятся в дневнике." %}
 <section class="section section-tight">
+  {% include "partials/grade_chips.html" %}
   <div class="cards-3">
     {% for q in quizzes %}
-    <a href="{{ q.get_absolute_url }}" class="quiz-card reveal tilt">
-      <span class="quiz-emoji">{{ q.emoji }}</span>
-      <h3>{{ q.title }}</h3>
-      <p>{{ q.description }}</p>
-      <div class="quiz-foot">
-        <span class="pill">{{ q.n }} вопросов</span>
-        {% if q.best is not None %}<span class="pill pill-ok">Лучший: {{ q.best }}%</span>{% endif %}
-      </div>
-    </a>
+    {% include "school/_quiz_card.html" %}
     {% empty %}
-      <div class="empty reveal"><span>🧩</span><p>Тесты скоро появятся.</p></div>
+      <div class="empty reveal"><span>🧩</span><p>Для этого раздела тестов пока нет.</p></div>
     {% endfor %}
   </div>
 </section>

@@ -1,9 +1,9 @@
-<article class="book reveal tilt" data-filter-item="{{ book.age }}">
+<article class="book reveal tilt">
   <div class="book-cover" style="--cover: {{ book.color }}"><span>{{ book.emoji }}</span></div>
   <div class="book-body">
     <h3>{{ book.title }}</h3>
     <p class="book-author">{{ book.author }}</p>
     {% if book.note %}<p class="book-note">{{ book.note }}</p>{% endif %}
-    <span class="pill">{{ book.get_age_display }}</span>
+    <span class="pill">{{ book.grades_label }}</span>
   </div>
 </article>

@@ -6,8 +6,9 @@
   <div class="task-body">
     <div class="task-meta">
       <span class="subj">{{ a.get_subject_display }}</span>
-      <span>· {{ a.get_audience_display }}</span>
-      {% if a.attachment %}<span>· 📎 файл</span>{% endif %}
+      <span>· {{ a.grades_label }}</span>
+      {% if a.group %}<span>· 🎒 {{ a.group.name }}</span>{% endif %}
+      {% if a.files.all %}<span>· 📎 {{ a.files.all|length }}</span>{% endif %}
     </div>
     <h3>{{ a.title }}</h3>
     <p>{{ a.description|truncatechars:110 }}</p>

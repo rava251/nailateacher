@@ -7,6 +7,7 @@
     <nav class="side-nav">
       <a href="{% url 'teacher_dashboard' %}" class="{% if section == 'dashboard' %}active{% endif %}"><span>🏠</span> Обзор</a>
       <a href="{% url 'teacher_assignments' %}" class="{% if section == 'assignments' %}active{% endif %}"><span>📝</span> Задания</a>
+      <a href="{% url 'teacher_groups' %}" class="{% if section == 'groups' %}active{% endif %}"><span>🎒</span> Группы</a>
       <a href="{% url 'teacher_submissions' %}" class="{% if section == 'submissions' %}active{% endif %}"><span>📥</span> Работы</a>
       <a href="{% url 'teacher_materials' %}" class="{% if section == 'materials' %}active{% endif %}"><span>📂</span> Методички</a>
       <a href="{% url 'teacher_users' %}" class="{% if section == 'users' %}active{% endif %}"><span>👥</span> Пользователи</a>

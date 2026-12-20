@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with kicker="моя группа" title=group.name lead=group.get_grade_display %}
+<section class="section section-tight">
+  <a href="{% url 'my_groups' %}" class="back-link">← Мои группы</a>
+  <div class="section-head section-head-row grade-block"><h2>📝 Домашние задания</h2></div>
+  <div class="task-list">
+    {% for a in current %}{% include "school/_task_card.html" %}{% empty %}<div class="empty"><span>🎉</span><p>Новых заданий нет — можно отдыхать!</p></div>{% endfor %}
+  </div>
+  {% if past %}
+  <div class="section-head section-head-row grade-block"><h2>🗂️ Прошедшие</h2></div>
+  <div class="task-list">{% for a in past %}{% include "school/_task_card.html" %}{% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}

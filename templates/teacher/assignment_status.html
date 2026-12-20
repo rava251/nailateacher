@@ -1,0 +1,27 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Кто сдал{% endblock %}
+{% block cabinet %}
+{% if assignment.group %}<a href="{% url 'teacher_group' assignment.group.pk %}" class="back-link">← {{ assignment.group.name }}</a>
+{% else %}<a href="{% url 'teacher_assignments' %}" class="back-link">← Задания</a>{% endif %}
+<div class="cab-head">
+  <div>
+    <h1>{{ assignment.title }}</h1>
+    <p class="muted">Сдать до {{ assignment.deadline|date:"j E" }} · сдали: {{ done_count }}{% if assignment.group %} из {{ rows|length }}{% endif %}</p>
+  </div>
+  <a href="{% url 'teacher_assignment_edit' assignment.pk %}" class="btn btn-ghost">Изменить</a>
+</div>
+<div class="panel reveal">
+  {% for student, s in rows %}
+    <div class="diary-row">
+      <div><b>{{ student.get_full_name|default:student.username }}</b><small class="muted">{% if s %}сдано {{ s.submitted_at|date:"j E, H:i" }}{% else %}{{ student.username }}{% endif %}</small></div>
+      <div class="diary-right">
+        {% if s %}
+          {% if s.grade %}<span class="grade">{{ s.grade }}</span>{% endif %}
+          <span class="badge {% if s.status == 'checked' %}badge-ok{% elif s.status == 'returned' %}badge-warn{% else %}badge-wait{% endif %}">{{ s.get_status_display }}</span>
+          <a href="{% url 'teacher_review' s.pk %}" class="btn btn-sm btn-ghost">Открыть</a>
+        {% else %}<span class="badge badge-muted">Не сдано</span>{% endif %}
+      </div>
+    </div>
+  {% empty %}<p class="muted">Работ пока нет.</p>{% endfor %}
+</div>
+{% endblock %}

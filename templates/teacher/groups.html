@@ -1,0 +1,24 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Группы{% endblock %}
+{% block cabinet %}
+<div class="cab-head"><h1>Группы</h1></div>
+<div class="cab-grid">
+  <div class="panel reveal">
+    <h2>Новая группа</h2>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-dark btn-block magnetic" type="submit">Создать группу</button>
+    </form>
+  </div>
+  <div class="panel reveal">
+    <h2>Мои группы</h2>
+    {% for g in groups %}
+      <a href="{% url 'teacher_group' g.pk %}" class="diary-row">
+        <div><b>{{ g.name }}</b><small class="muted">{{ g.get_grade_display }} · учеников: {{ g.students_total }} · заданий: {{ g.tasks_total }}</small></div>
+        <div class="diary-right"><span class="code">{{ g.code }}</span></div>
+      </a>
+    {% empty %}<p class="muted">Групп пока нет. Создай первую и отправь код ученикам.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

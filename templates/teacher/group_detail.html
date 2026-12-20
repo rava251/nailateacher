@@ -1,0 +1,57 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block cabinet %}
+<a href="{% url 'teacher_groups' %}" class="back-link">← Все группы</a>
+<div class="cab-head">
+  <h1>{{ group.name }}</h1>
+  <a href="{% url 'teacher_assignment_new' %}?group={{ group.pk }}" class="btn btn-dark magnetic">+ Выдать задание</a>
+</div>
+<div class="cab-grid">
+  <div class="panel reveal">
+    <h2>Код для учеников</h2>
+    <p class="code code-big">{{ group.code }}</p>
+    <p class="muted">Ученик регистрируется на сайте, открывает «Мои группы» и вводит этот код. Регистр и раскладка не важны.</p>
+    <form method="post" action="{% url 'teacher_group_code' group.pk %}" data-confirm="Сменить код? Старый перестанет работать, ученики останутся в группе.">
+      {% csrf_token %}<button class="btn btn-sm btn-ghost">Сменить код</button>
+    </form>
+  </div>
+  <div class="panel reveal">
+    <h2>Настройки</h2>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-sm btn-dark" type="submit">Сохранить</button>
+    </form>
+  </div>
+</div>
+
+<div class="panel group-panel reveal">
+  <h2>Домашние задания</h2>
+  {% for a in assignments %}
+    <div class="diary-row">
+      <div><b>{{ a.title }}</b>{% if not a.is_published %} <span class="badge badge-muted">черновик</span>{% endif %}<small class="muted">{{ a.get_subject_display }} · до {{ a.deadline|date:"j E" }}</small></div>
+      <div class="actions">
+        {% if a.unchecked %}<span class="badge badge-wait">новых: {{ a.unchecked }}</span>{% endif %}
+        <a href="{% url 'teacher_assignment_status' a.pk %}" class="btn btn-sm btn-ghost">Сдали: {{ a.done }}</a>
+        <a href="{% url 'teacher_assignment_edit' a.pk %}" class="btn btn-sm btn-ghost">Изменить</a>
+      </div>
+    </div>
+  {% empty %}<p class="muted">Заданий пока нет.</p>{% endfor %}
+</div>
+
+<div class="panel group-panel reveal">
+  <h2>Ученики: {{ students|length }}</h2>
+  {% for s in students %}
+    <div class="diary-row">
+      <div><b>{{ s.get_full_name|default:s.username }}</b><small class="muted">{{ s.username }}</small></div>
+      <form method="post" action="{% url 'teacher_group_remove' group.pk s.pk %}" data-confirm="Убрать {{ s.get_full_name|default:s.username }} из группы? Сданные работы сохранятся.">
+        {% csrf_token %}<button class="btn btn-sm btn-danger">Убрать</button>
+      </form>
+    </div>
+  {% empty %}<p class="muted">Пока никого. Отправь ученикам код {{ group.code }}.</p>{% endfor %}
+</div>
+
+<form method="post" action="{% url 'teacher_group_delete' group.pk %}" class="group-panel" data-confirm="Удалить группу «{{ group.name }}»?">
+  {% csrf_token %}<button class="btn btn-sm btn-danger">Удалить группу</button>
+</form>
+{% endblock %}

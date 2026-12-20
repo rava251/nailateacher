@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Мои группы{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with kicker="учимся вместе" title="Мои группы" lead="Введи код от учителя — и здесь появятся домашние задания твоей группы." %}
+<section class="section section-tight">
+  <div class="panel join-panel reveal">
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-dark btn-block magnetic" type="submit">Войти в группу</button>
+    </form>
+  </div>
+  <div class="cards-3">
+    {% for g in groups %}
+    <a href="{% url 'group_detail' g.pk %}" class="quiz-card reveal tilt">
+      <span class="quiz-emoji">🎒</span>
+      <h3>{{ g.name }}</h3>
+      <p>{% if g.created_by %}Учитель: {{ g.created_by.get_full_name|default:g.created_by.username }}{% endif %}</p>
+      <div class="quiz-foot">
+        <span class="pill">{{ g.get_grade_display }}</span>
+        <span class="pill {% if g.active %}pill-ok{% endif %}">Задано: {{ g.active }}</span>
+      </div>
+    </a>
+    {% empty %}
+      <div class="empty reveal"><span>🎒</span><p>Ты пока не в группе. Спроси код у учителя.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

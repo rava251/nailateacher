@@ -3,13 +3,14 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import AssignmentForm, MaterialForm, ReviewForm
-from .models import Assignment, Material, QuizAttempt, Submission
+from .forms import AssignmentForm, MaterialForm, ReviewForm, StudyGroupForm
+from .models import Assignment, Material, QuizAttempt, StudyGroup, Submission
 from .roles import TEACHERS_GROUP, is_teacher, make_teacher, remove_teacher, superuser_required, teacher_required
 
 
@@ -30,7 +31,7 @@ def dashboard(request):
 
 @teacher_required
 def assignments(request):
-    items = Assignment.objects.annotate(
+    items = Assignment.objects.select_related("group").annotate(
         total=Count("submissions"),
         unchecked=Count("submissions", filter=Q(submissions__status=Submission.Status.NEW)),
     ).order_by("-created_at")
@@ -43,13 +44,18 @@ def assignment_edit(request, pk=None):
     form = AssignmentForm(request.POST or None, request.FILES or None, instance=assignment)
     if not assignment and request.method == "GET":
         form.initial["deadline"] = timezone.localdate() + timedelta(days=7)
+        group = request.GET.get("group", "")     # кнопка «Выдать задание» на странице группы
+        if group.isdecimal():
+            form.initial["group"] = int(group)
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
         if not obj.created_by:
             obj.created_by = request.user
-        obj.save()
+        with transaction.atomic():               # задание и его файлы сохраняются вместе
+            obj.save()
+            form.save_files(obj)
         messages.success(request, "Задание сохранено")
-        return redirect("teacher_assignments")
+        return redirect("teacher_group", pk=obj.group_id) if obj.group_id else redirect("teacher_assignments")
     return render(request, "teacher/form.html", {
         "form": form,
         "title": "Редактировать задание" if assignment else "Новое задание",
@@ -61,9 +67,104 @@ def assignment_edit(request, pk=None):
 @teacher_required
 @require_POST
 def assignment_delete(request, pk):
-    get_object_or_404(Assignment, pk=pk).delete()
+    assignment = get_object_or_404(Assignment, pk=pk)
+    for item in assignment.files.all():
+        item.file.delete(save=False)
+    assignment.delete()
     messages.success(request, "Задание удалено")
     return redirect("teacher_assignments")
+
+
+@teacher_required
+def assignment_status(request, pk):
+    """Кто сдал задание, а кто ещё нет."""
+    assignment = get_object_or_404(Assignment.objects.select_related("group"), pk=pk)
+    done = {s.student_id: s for s in assignment.submissions.select_related("student")}
+    students = list(assignment.group.students.order_by("first_name", "last_name", "username")) if assignment.group else []
+    rows = [(student, done.pop(student.pk, None)) for student in students]
+    # остались те, кто сдал, но сейчас не в группе (или у задания нет группы)
+    rows += [(s.student, s) for s in done.values()]
+    return render(request, "teacher/assignment_status.html", {
+        "assignment": assignment,
+        "rows": rows,
+        "done_count": sum(1 for _, s in rows if s),
+        "section": "assignments",
+    })
+
+
+# ---------- Группы учеников ----------
+
+@teacher_required
+def groups(request):
+    form = StudyGroupForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        group = form.save(commit=False)
+        group.created_by = request.user
+        group.save()
+        messages.success(request, f"Группа создана. Код для учеников: {group.code}")
+        return redirect("teacher_group", pk=group.pk)
+    return render(request, "teacher/groups.html", {
+        "form": form,
+        "groups": StudyGroup.objects.annotate(
+            students_total=Count("students", distinct=True), tasks_total=Count("assignments", distinct=True)),
+        "section": "groups",
+    })
+
+
+@teacher_required
+def group_detail(request, pk):
+    group = get_object_or_404(StudyGroup, pk=pk)
+    form = StudyGroupForm(request.POST or None, instance=group)
+    if request.method == "POST":
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+                # класс у заданий группы должен совпадать с классом самой группы
+                group.assignments.update(grade_from=group.grade, grade_to=group.grade)
+            messages.success(request, "Группа сохранена")
+            return redirect("teacher_group", pk=pk)
+        group.refresh_from_db()
+    return render(request, "teacher/group_detail.html", {
+        "group": group,
+        "form": form,
+        "students": group.students.order_by("first_name", "last_name", "username"),
+        "assignments": group.assignments.annotate(
+            done=Count("submissions"),
+            unchecked=Count("submissions", filter=Q(submissions__status=Submission.Status.NEW)),
+        ).order_by("-deadline"),
+        "section": "groups",
+    })
+
+
+@teacher_required
+@require_POST
+def group_code(request, pk):
+    group = get_object_or_404(StudyGroup, pk=pk)
+    group.change_code()
+    messages.success(request, f"Новый код: {group.code}. Старый больше не работает.")
+    return redirect("teacher_group", pk=pk)
+
+
+@teacher_required
+@require_POST
+def group_remove_student(request, pk, student_pk):
+    group = get_object_or_404(StudyGroup, pk=pk)
+    student = get_object_or_404(group.students, pk=student_pk)
+    group.students.remove(student)
+    messages.success(request, f"{student.get_full_name() or student.username} больше не в группе")
+    return redirect("teacher_group", pk=pk)
+
+
+@teacher_required
+@require_POST
+def group_delete(request, pk):
+    group = get_object_or_404(StudyGroup, pk=pk)
+    if group.assignments.exists():
+        messages.error(request, "В группе есть задания. Сначала удали их или перенеси в другую группу.")
+        return redirect("teacher_group", pk=pk)
+    group.delete()
+    messages.success(request, "Группа удалена")
+    return redirect("teacher_groups")
 
 
 # ---------- Сданные работы ----------

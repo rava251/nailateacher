@@ -1,4 +1,4 @@
-/* Мини-игры: «Найди пару», «Сколько яблок?», «Больше или меньше»,
+/* Мини-игры: «Найди пару», «Сосчитай!», «Больше или меньше»,
    «Собери слово», «Математический спринт», «Найди лишнее» */
 (() => {
   const shuffle = (array) => {
@@ -52,8 +52,12 @@
   });
   document.getElementById('memoryRestart').addEventListener('click', startMemory);
 
-  /* ---------- Сколько яблок? ---------- */
-  const ITEMS = ['🍎', '🍐', '🍓', '⭐', '🎈', '🐟'];
+  /* ---------- Сосчитай! ---------- */
+  // картинка и слово для вопроса «Сколько здесь …?»
+  const ITEMS = [
+    ['🍎', 'яблок'], ['🍐', 'груш'], ['🍓', 'клубничек'],
+    ['⭐', 'звёздочек'], ['🎈', 'шариков'], ['🐟', 'рыбок'],
+  ];
   const itemsEl = document.getElementById('countItems');
   const answersEl = document.getElementById('countAnswers');
   const hint = document.getElementById('countHint');
@@ -62,7 +66,8 @@
   function newRound() {
     countLock = false;
     right = 1 + Math.floor(Math.random() * 9);
-    const item = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    const [item, name] = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    document.getElementById('countQuestion').textContent = `Сколько здесь ${name}?`;
     itemsEl.innerHTML = Array.from({ length: right },
       (_, i) => `<span style="animation-delay:${i * 0.06}s">${item}</span>`).join('');
     const options = new Set([right]);
