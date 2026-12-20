@@ -1,0 +1,28 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Сданные работы{% endblock %}
+{% block cabinet %}
+<div class="cab-head"><h1>Сданные работы</h1></div>
+<div class="chips">
+  {% for value, label in statuses %}<a href="?status={{ value }}" class="chip {% if status == value %}active{% endif %}">{{ label }}</a>{% endfor %}
+  <a href="?status=all" class="chip {% if status == 'all' %}active{% endif %}">Все</a>
+</div>
+<div class="sub-list">
+  {% for s in submissions %}
+    <a href="{% url 'teacher_review' s.pk %}" class="sub-card reveal">
+      <div class="avatar">{{ s.student.first_name|default:s.student.username|make_list|first|upper }}</div>
+      <div class="sub-info">
+        <b>{{ s.student.get_full_name|default:s.student.username }}</b>
+        <span class="muted">{{ s.assignment.title }} · {{ s.submitted_at|date:"j E, H:i" }}</span>
+        {% if s.answer %}<p>{{ s.answer|truncatechars:120 }}</p>{% endif %}
+      </div>
+      <div class="sub-side">
+        {% if s.file %}<span title="Есть файл">📎</span>{% endif %}
+        {% if s.grade %}<span class="grade">{{ s.grade }}</span>{% endif %}
+        <span class="badge {% if s.status == 'checked' %}badge-ok{% elif s.status == 'returned' %}badge-warn{% else %}badge-wait{% endif %}">{{ s.get_status_display }}</span>
+      </div>
+    </a>
+  {% empty %}
+    <div class="empty"><span>☕</span><p>Здесь пусто — все работы проверены.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

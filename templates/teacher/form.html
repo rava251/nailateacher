@@ -1,0 +1,13 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block cabinet %}
+<a href="{% url back_url %}" class="back-link">← Назад</a>
+<div class="panel panel-form reveal">
+  <h1>{{ title }}</h1>
+  <form method="post" enctype="multipart/form-data" class="form form-2col">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <div class="form-actions"><button class="btn btn-dark magnetic" type="submit">Сохранить</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Сюда нельзя{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-card center reveal">
+    <p class="big-emoji">🔒</p>
+    <h1>Сюда нельзя</h1>
+    <p class="muted">Эта страница только для учителей или для владельца работы.</p>
+    <a href="{% url 'home' %}" class="btn btn-dark">На главную</a>
+  </div>
+</section>
+{% endblock %}

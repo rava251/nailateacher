@@ -1,0 +1,22 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Проверка работы{% endblock %}
+{% block cabinet %}
+<a href="{% url 'teacher_submissions' %}" class="back-link">← К работам</a>
+<div class="detail-grid">
+  <div class="panel reveal">
+    <p class="task-meta"><span class="subj">{{ submission.assignment.get_subject_display }}</span><span>· сдано {{ submission.submitted_at|date:"j E в H:i" }}</span></p>
+    <h1 class="detail-title">{{ submission.student.get_full_name|default:submission.student.username }}</h1>
+    <p class="muted">Задание: <a href="{{ submission.assignment.get_absolute_url }}">{{ submission.assignment.title }}</a></p>
+    {% if submission.answer %}<div class="answer-box">{{ submission.answer|linebreaks }}</div>{% endif %}
+    {% if submission.file %}<a class="file-link" href="{% url 'submission_file' submission.pk %}">📎 Открыть файл ученика</a>{% endif %}
+  </div>
+  <div class="panel reveal">
+    <h2>Оценка</h2>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-dark btn-block magnetic" type="submit">Сохранить</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

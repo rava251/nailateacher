@@ -1,0 +1,20 @@
+# Заменить этим блоком старый блок nailateacher.tech в /etc/caddy/Caddyfile
+nailateacher.tech {
+	encode gzip
+	request_body {
+		max_size 25MB
+	}
+	# CSS, JS и картинки дизайна Caddy отдаёт сам — так быстрее
+	handle_path /static/* {
+		root * /opt/nailateacher/staticfiles
+		file_server
+	}
+	# Всё остальное — в Django
+	handle {
+		reverse_proxy 127.0.0.1:8001
+	}
+}
+
+www.nailateacher.tech {
+	redir https://nailateacher.tech{uri} permanent
+}

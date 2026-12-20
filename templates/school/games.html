@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мини-игры{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with kicker="поиграем?" title="Мини-игры" lead="Тренируем память и учимся считать." %}
+<section class="section section-tight">
+  <div class="games">
+    <div class="game reveal">
+      <div class="game-top"><h3>🧠 Найди пару</h3><span class="pill">Ходов: <b id="memoryMoves">0</b></span></div>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <button class="btn btn-sm btn-ghost" id="memoryRestart">Начать заново</button>
+    </div>
+    <div class="game reveal">
+      <div class="game-top"><h3>🍎 Сколько яблок?</h3><span class="pill">Очки: <b id="countScore">0</b></span></div>
+      <div class="count-items" id="countItems"></div>
+      <div class="count-answers" id="countAnswers"></div>
+      <p class="game-hint" id="countHint">Посчитай и нажми на правильное число</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/games.js' %}"></script>{% endblock %}

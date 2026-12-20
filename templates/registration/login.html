@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-card reveal">
+    <p class="kicker hand">с возвращением!</p>
+    <h1>Вход</h1>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% if form.errors %}<div class="form-error">Неверный логин или пароль. Попробуй ещё раз.</div>{% endif %}
+      <div class="field"><label for="id_username">Логин</label>{{ form.username }}</div>
+      <div class="field"><label for="id_password">Пароль</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-dark btn-block magnetic" type="submit">Войти</button>
+    </form>
+    <p class="auth-switch">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрируйся</a></p>
+  </div>
+</section>
+{% endblock %}

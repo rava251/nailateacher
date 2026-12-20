@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Домашние задания{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with kicker="не забудь!" title="Домашние задания" lead="Выбери задание, выполни и сдай работу — учитель проверит и поставит оценку." %}
+
+<section class="section section-tight">
+  <div class="filters reveal">
+    <div class="chips">
+      <a href="?" class="chip {% if not audience %}active{% endif %}">Все</a>
+      <a href="?for=kids{% if subject %}&subject={{ subject }}{% endif %}" class="chip {% if audience == 'kids' %}active{% endif %}">Малышам</a>
+      <a href="?for=school{% if subject %}&subject={{ subject }}{% endif %}" class="chip {% if audience == 'school' %}active{% endif %}">Школьникам</a>
+    </div>
+    <form method="get" class="select-form">
+      {% if audience %}<input type="hidden" name="for" value="{{ audience }}">{% endif %}
+      <select name="subject" onchange="this.form.submit()" aria-label="Предмет">
+        <option value="">Все предметы</option>
+        {% for value, label in subjects %}<option value="{{ value }}" {% if subject == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="task-list">
+    {% for a in assignments %}
+      {% include "school/_task_card.html" with a=a %}
+    {% empty %}
+      <div class="empty reveal"><span>🎉</span><p>Заданий нет — можно отдыхать!</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

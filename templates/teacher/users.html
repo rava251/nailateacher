@@ -1,0 +1,36 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block cabinet %}
+<div class="cab-head">
+  <h1>Пользователи</h1>
+  <form method="get" class="search"><input type="search" name="q" value="{{ q }}" placeholder="Поиск по имени или логину"></form>
+</div>
+{% if not user.is_superuser %}<p class="note">Назначать учителей может только главный админ.</p>{% endif %}
+<div class="table-wrap reveal">
+  <table class="table">
+    <thead><tr><th>Имя</th><th>Логин</th><th>Роль</th><th>С нами с</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td><b>{{ u.get_full_name|default:"—" }}</b></td>
+        <td>{{ u.username }}</td>
+        <td>
+          {% if u.is_superuser %}<span class="badge badge-dark">Главный админ</span>
+          {% elif u.teacher %}<span class="badge badge-ok">Учитель</span>
+          {% else %}<span class="badge badge-muted">Ученик</span>{% endif %}
+        </td>
+        <td>{{ u.date_joined|date:"j E Y" }}</td>
+        <td class="actions">
+          {% if user.is_superuser and not u.is_superuser %}
+            <form method="post" action="{% url 'teacher_user_role' u.pk %}">{% csrf_token %}
+              {% if u.teacher %}<button class="btn btn-sm btn-ghost">Снять учителя</button>
+              {% else %}<button class="btn btn-sm btn-dark">Сделать учителем</button>{% endif %}
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

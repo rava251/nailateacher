@@ -1,0 +1,12 @@
+# Секреты и данные — НЕ кладём в Git
+.env
+db.sqlite3
+media/
+staticfiles/
+
+# Служебное
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/

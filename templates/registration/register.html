@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-card reveal">
+    <p class="kicker hand">добро пожаловать!</p>
+    <h1>Регистрация</h1>
+    <p class="muted">Попроси родителей помочь, если ты ещё маленький 🙂</p>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-dark btn-block magnetic" type="submit">Создать аккаунт</button>
+    </form>
+    <p class="auth-switch">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+  </div>
+</section>
+{% endblock %}

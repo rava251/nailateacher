@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Мой дневник{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with kicker="мои успехи" title="Мой дневник" %}
+<section class="section section-tight">
+  <div class="diary-grid">
+    <div class="panel reveal">
+      <h2>Сданные работы</h2>
+      {% for s in submissions %}
+        <a href="{{ s.assignment.get_absolute_url }}" class="diary-row">
+          <div><b>{{ s.assignment.title }}</b><small class="muted">{{ s.assignment.get_subject_display }} · {{ s.submitted_at|date:"j E" }}</small></div>
+          <div class="diary-right">
+            {% if s.grade %}<span class="grade">{{ s.grade }}</span>{% endif %}
+            <span class="badge {% if s.status == 'checked' %}badge-ok{% elif s.status == 'returned' %}badge-warn{% else %}badge-wait{% endif %}">{{ s.get_status_display }}</span>
+          </div>
+        </a>
+      {% empty %}
+        <p class="muted">Ты ещё не сдавал работ. <a href="{% url 'assignment_list' %}">К заданиям →</a></p>
+      {% endfor %}
+    </div>
+    <div class="panel reveal">
+      <h2>Результаты тестов</h2>
+      {% for a in attempts %}
+        <div class="diary-row">
+          <div><b>{{ a.quiz.title }}</b><small class="muted">{{ a.created_at|date:"j E, H:i" }}</small></div>
+          <div class="diary-right"><span class="score-ring" style="--p: {{ a.percent }}">{{ a.score }}/{{ a.total }}</span></div>
+        </div>
+      {% empty %}
+        <p class="muted">Пока нет результатов. <a href="{% url 'quiz_list' %}">Пройти тест →</a></p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

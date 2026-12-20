@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Главная{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<!-- ============ ПЕРВЫЙ ЭКРАН ============ -->
+<section class="hero">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="hero-blob hero-blob-1" data-parallax="0.15" aria-hidden="true"></div>
+  <div class="hero-blob hero-blob-2" data-parallax="-0.1" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <p class="kicker hand reveal">Привет, ребята! 👋</p>
+    <h1 class="hero-title split">Учимся с&nbsp;интересом и&nbsp;<span class="marker">удовольствием</span></h1>
+    <p class="hero-lead reveal">Домашние задания, тесты, мини-игры, методички и любимые книжки — всё в одном классе.</p>
+    <div class="hero-cta reveal">
+      <a href="{% url 'assignment_list' %}?for=kids" class="btn btn-lg btn-peach magnetic">Малышам</a>
+      <a href="{% url 'assignment_list' %}?for=school" class="btn btn-lg btn-dark magnetic">Школьникам →</a>
+    </div>
+
+    <div class="stats reveal">
+      <div class="stat"><b data-count="{{ stats.assignments }}">0</b><span>заданий</span></div>
+      <div class="stat"><b data-count="{{ stats.quizzes }}">0</b><span>тестов</span></div>
+      <div class="stat"><b data-count="{{ stats.books }}">0</b><span>книг</span></div>
+      <div class="stat"><b data-count="{{ stats.materials }}">0</b><span>методичек</span></div>
+    </div>
+  </div>
+
+  <div class="hero-visual reveal">
+    <div class="teacher-card tilt">
+      <span class="tape"></span>
+      <div class="teacher-photo">
+        <img src="{% static 'img/teacher.jpg' %}" alt="Учитель" onerror="this.remove()">
+        <span class="teacher-emoji">👩‍🏫</span>
+      </div>
+      <p class="hand teacher-caption">Наиля — ваш учитель</p>
+    </div>
+    <div class="sticker sticker-1 float">⭐</div>
+    <div class="sticker sticker-2 float delay-1">✏️</div>
+    <div class="sticker sticker-3 float delay-2">📐</div>
+    <div class="speech" id="speech">Сегодня новое задание!</div>
+  </div>
+</section>
+
+<!-- ============ БЕГУЩАЯ СТРОКА ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    {% for _ in "12" %}{% for s in subjects %}<span>{{ s }}</span><span class="dot">✦</span>{% endfor %}{% endfor %}
+  </div>
+</div>
+
+<!-- ============ БЕНТО-СЕТКА РАЗДЕЛОВ ============ -->
+<section class="section">
+  <div class="section-head">
+    <p class="kicker hand reveal">что здесь есть</p>
+    <h2 class="reveal">Всё для учёбы в одном месте</h2>
+  </div>
+
+  <div class="bento">
+    <a href="{% url 'assignment_list' %}" class="tile tile-big tile-green reveal tilt">
+      <span class="tile-emoji">📝</span>
+      <div>
+        <h3>Домашние задания</h3>
+        <p>Смотри задания и сдавай работу прямо на сайте — текстом, фото или файлом. Учитель проверит и поставит оценку.</p>
+      </div>
+      <span class="tile-arrow">→</span>
+    </a>
+    <a href="{% url 'games' %}" class="tile tile-peach reveal tilt">
+      <span class="tile-emoji">🎮</span>
+      <h3>Мини-игры</h3>
+      <p>Найди пару и посчитай яблоки</p>
+      <span class="tile-arrow">→</span>
+    </a>
+    <a href="{% url 'quiz_list' %}" class="tile tile-lavender reveal tilt">
+      <span class="tile-emoji">🧩</span>
+      <h3>Тесты</h3>
+      <p>Проверь себя за 2 минуты</p>
+      <span class="tile-arrow">→</span>
+    </a>
+    <a href="{% url 'material_list' %}" class="tile tile-yellow reveal tilt">
+      <span class="tile-emoji">📂</span>
+      <h3>Методички</h3>
+      <p>Учебники и рабочие листы</p>
+      <span class="tile-arrow">→</span>
+    </a>
+    <a href="{% url 'book_list' %}" class="tile tile-mint reveal tilt">
+      <span class="tile-emoji">📚</span>
+      <h3>Книжная полка</h3>
+      <p>Что почитать по возрасту</p>
+      <span class="tile-arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ БЛИЖАЙШИЕ ЗАДАНИЯ ============ -->
+{% if upcoming %}
+<section class="section section-paper">
+  <div class="section-head section-head-row">
+    <div>
+      <p class="kicker hand reveal">не забудь!</p>
+      <h2 class="reveal">Ближайшие задания</h2>
+    </div>
+    <a href="{% url 'assignment_list' %}" class="btn btn-ghost reveal">Все задания →</a>
+  </div>
+  <div class="task-list">
+    {% for a in upcoming %}{% include "school/_task_card.html" with a=a %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ КАК ЭТО РАБОТАЕТ ============ -->
+<section class="section section-dark">
+  <div class="section-head">
+    <p class="kicker hand reveal">как это работает</p>
+    <h2 class="reveal">Три шага до пятёрки</h2>
+  </div>
+  <div class="steps">
+    <div class="step reveal"><span class="step-num">1</span><h3>Зарегистрируйся</h3><p>Придумай логин и пароль — это займёт минуту.</p></div>
+    <div class="step reveal"><span class="step-num">2</span><h3>Выполни задание</h3><p>Напиши ответ или сфотографируй тетрадь и прикрепи фото.</p></div>
+    <div class="step reveal"><span class="step-num">3</span><h3>Получи оценку</h3><p>Учитель проверит работу, а оценка появится в твоём дневнике.</p></div>
+  </div>
+  {% if not user.is_authenticated %}
+  <div class="center reveal"><a href="{% url 'register' %}" class="btn btn-lg btn-yellow magnetic">Зарегистрироваться</a></div>
+  {% endif %}
+</section>
+
+<!-- ============ ТЕСТЫ ============ -->
+{% if quizzes %}
+<section class="section">
+  <div class="section-head section-head-row">
+    <div>
+      <p class="kicker hand reveal">проверь себя</p>
+      <h2 class="reveal">Популярные тесты</h2>
+    </div>
+    <a href="{% url 'quiz_list' %}" class="btn btn-ghost reveal">Все тесты →</a>
+  </div>
+  <div class="cards-3">
+    {% for q in quizzes %}
+    <a href="{{ q.get_absolute_url }}" class="quiz-card reveal tilt">
+      <span class="quiz-emoji">{{ q.emoji }}</span>
+      <h3>{{ q.title }}</h3>
+      <p>{{ q.description }}</p>
+      <span class="pill">{{ q.n }} вопросов</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ КНИГИ ============ -->
+{% if books %}
+<section class="section section-paper">
+  <div class="section-head section-head-row">
+    <div>
+      <p class="kicker hand reveal">что почитать</p>
+      <h2 class="reveal">С книжной полки</h2>
+    </div>
+    <a href="{% url 'book_list' %}" class="btn btn-ghost reveal">Вся полка →</a>
+  </div>
+  <div class="books">
+    {% for book in books %}{% include "school/_book_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

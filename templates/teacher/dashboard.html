@@ -1,0 +1,36 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Кабинет учителя{% endblock %}
+{% block cabinet %}
+<div class="cab-head">
+  <div><p class="kicker hand">здравствуйте, {{ user.first_name|default:user.username }}!</p><h1>Обзор</h1></div>
+  <a href="{% url 'teacher_assignment_new' %}" class="btn btn-dark magnetic">+ Новое задание</a>
+</div>
+
+<div class="kpis">
+  <a href="{% url 'teacher_submissions' %}" class="kpi kpi-accent reveal"><b data-count="{{ new_count }}">0</b><span>работ ждут проверки</span></a>
+  <a href="{% url 'teacher_assignments' %}" class="kpi reveal"><b data-count="{{ assignments_count }}">0</b><span>заданий</span></a>
+  <a href="{% url 'teacher_users' %}" class="kpi reveal"><b data-count="{{ students_count }}">0</b><span>учеников</span></a>
+  <a href="{% url 'teacher_materials' %}" class="kpi reveal"><b data-count="{{ materials_count }}">0</b><span>материалов</span></a>
+</div>
+
+<div class="cab-grid">
+  <div class="panel reveal">
+    <h2>Последние работы</h2>
+    {% for s in latest %}
+      <a href="{% url 'teacher_review' s.pk %}" class="diary-row">
+        <div><b>{{ s.student.get_full_name|default:s.student.username }}</b><small class="muted">{{ s.assignment.title }} · {{ s.submitted_at|date:"j E, H:i" }}</small></div>
+        <span class="badge {% if s.status == 'checked' %}badge-ok{% elif s.status == 'returned' %}badge-warn{% else %}badge-wait{% endif %}">{{ s.get_status_display }}</span>
+      </a>
+    {% empty %}<p class="muted">Работ пока нет.</p>{% endfor %}
+  </div>
+  <div class="panel reveal">
+    <h2>Результаты тестов</h2>
+    {% for a in attempts %}
+      <div class="diary-row">
+        <div><b>{{ a.student.get_full_name|default:a.student.username }}</b><small class="muted">{{ a.quiz.title }}</small></div>
+        <span class="score-ring" style="--p: {{ a.percent }}">{{ a.score }}/{{ a.total }}</span>
+      </div>
+    {% empty %}<p class="muted">Тесты ещё никто не проходил.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

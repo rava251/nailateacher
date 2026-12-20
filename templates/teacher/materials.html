@@ -1,0 +1,27 @@
+{% extends "teacher/base_teacher.html" %}
+{% block title %}Методички{% endblock %}
+{% block cabinet %}
+<div class="cab-head"><h1>Учебники и методички</h1></div>
+<div class="cab-grid">
+  <div class="panel reveal">
+    <h2>Загрузить файл</h2>
+    <form method="post" enctype="multipart/form-data" class="form">
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-dark btn-block magnetic" type="submit">Загрузить</button>
+    </form>
+  </div>
+  <div class="panel reveal">
+    <h2>Загруженные</h2>
+    {% for m in materials %}
+      <div class="diary-row">
+        <div><b>{{ m.title }}</b><small class="muted">{{ m.get_kind_display }} · {{ m.get_subject_display }} · {{ m.extension }}</small></div>
+        <div class="actions">
+          <a href="{% url 'material_file' m.pk %}" class="btn btn-sm btn-ghost">Открыть</a>
+          <form method="post" action="{% url 'teacher_material_delete' m.pk %}" data-confirm="Удалить «{{ m.title }}»?">{% csrf_token %}<button class="btn btn-sm btn-danger">×</button></form>
+        </div>
+      </div>
+    {% empty %}<p class="muted">Пока ничего не загружено.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

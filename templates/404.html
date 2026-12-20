@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-card center reveal">
+    <p class="big-emoji">🧭</p>
+    <h1>Страница не найдена</h1>
+    <p class="muted">Кажется, такой страницы нет. Давай вернёмся на главную.</p>
+    <a href="{% url 'home' %}" class="btn btn-dark">На главную</a>
+  </div>
+</section>
+{% endblock %}

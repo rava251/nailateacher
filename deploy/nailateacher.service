@@ -1,0 +1,17 @@
+# Служба systemd: запускает сайт и перезапускает его, если он упадёт.
+# Скопировать: cp deploy/nailateacher.service /etc/systemd/system/
+[Unit]
+Description=Класс Наили (Django + Gunicorn)
+After=network.target
+
+[Service]
+User=nailateacher
+Group=nailateacher
+WorkingDirectory=/opt/nailateacher
+EnvironmentFile=/opt/nailateacher/.env
+# Порт 8001: порт 8080 уже занят ботом
+ExecStart=/opt/nailateacher/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8001 --workers 2
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+<a href="{{ a.get_absolute_url }}" class="task reveal subj-{{ a.subject }}">
+  <div class="task-date">
+    <b>{{ a.deadline|date:"j" }}</b>
+    <span>{{ a.deadline|date:"M" }}</span>
+  </div>
+  <div class="task-body">
+    <div class="task-meta">
+      <span class="subj">{{ a.get_subject_display }}</span>
+      <span>· {{ a.get_audience_display }}</span>
+      {% if a.attachment %}<span>· 📎 файл</span>{% endif %}
+    </div>
+    <h3>{{ a.title }}</h3>
+    <p>{{ a.description|truncatechars:110 }}</p>
+  </div>
+  <div class="task-side">
+    {% if a.my_status == "new" %}<span class="badge badge-wait">На проверке</span>
+    {% elif a.my_status == "checked" %}<span class="badge badge-ok">Проверено ✓</span>
+    {% elif a.my_status == "returned" %}<span class="badge badge-warn">На доработку</span>
+    {% elif a.is_overdue %}<span class="badge badge-muted">Срок прошёл</span>
+    {% else %}<span class="task-go">→</span>{% endif %}
+  </div>
+</a>

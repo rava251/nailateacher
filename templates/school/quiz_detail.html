@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<section class="section section-tight">
+  <a href="{% url 'quiz_list' %}" class="back-link">← Все тесты</a>
+  <div class="quiz-wrap reveal" id="quiz" data-submit-url="{% url 'quiz_submit' quiz.pk %}" data-logged-in="{{ user.is_authenticated|yesno:'1,0' }}">
+    <div class="quiz-header">
+      <span class="quiz-emoji">{{ quiz.emoji }}</span>
+      <div>
+        <h1 class="detail-title">{{ quiz.title }}</h1>
+        <p class="muted">{{ quiz.get_subject_display }}</p>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-bar" id="quizProgress"></div></div>
+
+    <div id="quizStage">
+      <p class="quiz-counter" id="quizCounter"></p>
+      <h2 class="quiz-question" id="quizQuestion"></h2>
+      <div class="quiz-options" id="quizOptions"></div>
+    </div>
+
+    <div class="quiz-result hidden" id="quizResult">
+      <p class="hand quiz-result-title" id="quizResultTitle"></p>
+      <p class="quiz-result-score" id="quizResultScore"></p>
+      <p class="muted" id="quizResultNote"></p>
+      <div class="btn-row center">
+        <button class="btn btn-dark" id="quizRestart">Пройти ещё раз</button>
+        <a href="{% url 'quiz_list' %}" class="btn btn-ghost">Другие тесты</a>
+      </div>
+    </div>
+  </div>
+  {{ questions|json_script:"quiz-data" }}
+</section>
+{% csrf_token %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/quiz.js' %}"></script>{% endblock %}

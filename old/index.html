@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Класс Наили — задания, игры и книжки</title>
+
+  <!-- Шрифты: Nunito — основной текст, Caveat — «рукописные» акценты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ ШАПКА ============ -->
+  <header class="header" id="header">
+    <a href="#top" class="logo">
+      <span class="logo-mark">Н</span>
+      <span class="logo-text">Класс Наили</span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a href="#kids">Малышам</a>
+      <a href="#school">Школьникам</a>
+      <a href="#games">Игры</a>
+      <a href="#quiz">Тесты</a>
+      <a href="#books">Книги</a>
+      <a href="#homework">Домашка</a>
+      <a href="#admin" class="admin-only">Кабинет учителя</a>
+    </nav>
+
+    <div class="header-actions">
+      <span class="user-chip" id="userChip"></span>
+      <button class="btn btn-small btn-outline" id="loginBtn">Войти</button>
+      <button class="burger" id="burger" aria-label="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ ПЕРВЫЙ ЭКРАН ============ -->
+    <section class="hero">
+      <div class="hero-text reveal">
+        <p class="handwritten hero-hello">Привет, ребята!</p>
+        <h1>Учимся с интересом<br>и <span class="marker">с удовольствием</span></h1>
+        <p class="lead">Задания, мини-игры, тесты и любимые книжки — всё в одном классе.</p>
+        <div class="hero-buttons">
+          <a href="#kids" class="btn btn-pink">Малышам</a>
+          <a href="#school" class="btn btn-green">Школьникам</a>
+        </div>
+      </div>
+
+      <div class="hero-teacher reveal">
+        <div class="polaroid" id="polaroid">
+          <span class="tape"></span>
+          <!-- Положи фото учителя рядом с index.html под именем teacher.jpg -->
+          <img src="teacher.jpg" alt="Фото учителя"
+               onerror="this.parentElement.classList.add('no-photo')">
+          <div class="photo-placeholder">
+            <span>👩‍🏫</span>
+            <small>сюда фото учителя<br>(teacher.jpg)</small>
+          </div>
+          <p class="handwritten polaroid-caption">Наиля — ваш учитель</p>
+        </div>
+        <div class="bubble" id="bubble">Сегодня новое задание по математике!</div>
+      </div>
+
+      <span class="doodle doodle-star">★</span>
+      <span class="doodle doodle-star2">✦</span>
+      <span class="doodle doodle-pencil">✏️</span>
+    </section>
+
+    <!-- ============ МАЛЫШАМ ============ -->
+    <section class="section section-kids" id="kids">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+
+      <div class="section-head reveal">
+        <p class="handwritten section-kicker">для дошколят</p>
+        <h2>Малышам</h2>
+        <p>Играем, считаем и слушаем сказки</p>
+      </div>
+
+      <div class="cards">
+        <a href="#games" class="card card-kid reveal" style="--card-color: #FFD9C7">
+          <span class="card-icon float">🧠</span>
+          <h3>Найди пару</h3>
+          <p>Тренируем память: открывай карточки и ищи одинаковые.</p>
+        </a>
+        <a href="#games" class="card card-kid reveal" style="--card-color: #D8F0E6">
+          <span class="card-icon float delay-1">🍎</span>
+          <h3>Считаем яблоки</h3>
+          <p>Сколько яблок на столе? Выбери правильную цифру!</p>
+        </a>
+        <a href="#books" class="card card-kid reveal" style="--card-color: #E6DEFA">
+          <span class="card-icon float delay-2">📚</span>
+          <h3>Сказки и стихи</h3>
+          <p>Книжки, которые интересно читать вместе с мамой и папой.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ ШКОЛЬНИКАМ ============ -->
+    <section class="section section-school" id="school">
+      <div class="section-head reveal">
+        <p class="handwritten section-kicker">для учеников</p>
+        <h2>Школьникам</h2>
+        <p>Проверь себя, сдай домашку и найди, что почитать</p>
+      </div>
+
+      <div class="cards">
+        <a href="#quiz" class="card card-school reveal">
+          <span class="card-number">01</span>
+          <h3>Тесты</h3>
+          <p>Короткие тесты по математике, русскому языку и окружающему миру.</p>
+          <span class="card-link">Пройти тест →</span>
+        </a>
+        <a href="#homework" class="card card-school reveal">
+          <span class="card-number">02</span>
+          <h3>Домашние задания</h3>
+          <p>Все задания в одном месте. Сдавай работу прямо на сайте.</p>
+          <span class="card-link">К заданиям →</span>
+        </a>
+        <a href="#books" class="card card-school reveal">
+          <span class="card-number">03</span>
+          <h3>Что почитать</h3>
+          <p>Подборка книг по возрасту — от сказок до приключений.</p>
+          <span class="card-link">К книгам →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ МИНИ-ИГРЫ ============ -->
+    <section class="section" id="games">
+      <div class="section-head reveal">
+        <p class="handwritten section-kicker">поиграем?</p>
+        <h2>Мини-игры</h2>
+      </div>
+
+      <div class="games">
+        <!-- Игра 1: Найди пару -->
+        <div class="game-panel reveal">
+          <div class="game-top">
+            <h3>🧠 Найди пару</h3>
+            <div class="game-stats">Ходов: <b id="memoryMoves">0</b></div>
+          </div>
+          <div class="memory-grid" id="memoryGrid"></div>
+          <button class="btn btn-small btn-outline" id="memoryRestart">Начать заново</button>
+        </div>
+
+        <!-- Игра 2: Считаем -->
+        <div class="game-panel reveal">
+          <div class="game-top">
+            <h3>🍎 Сколько яблок?</h3>
+            <div class="game-stats">Очки: <b id="countScore">0</b></div>
+          </div>
+          <div class="count-items" id="countItems"></div>
+          <div class="count-answers" id="countAnswers"></div>
+          <p class="game-hint" id="countHint">Посчитай и нажми на правильное число</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ТЕСТЫ ============ -->
+    <section class="section section-paper" id="quiz">
+      <div class="section-head reveal">
+        <p class="handwritten section-kicker">проверь себя</p>
+        <h2>Тесты</h2>
+      </div>
+
+      <div class="quiz reveal">
+        <div class="chips" id="quizSubjects"></div>
+
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-progress"><div class="quiz-progress-bar" id="quizProgress"></div></div>
+          <p class="quiz-counter" id="quizCounter"></p>
+          <h3 class="quiz-question" id="quizQuestion"></h3>
+          <div class="quiz-options" id="quizOptions"></div>
+        </div>
+
+        <div class="quiz-result hidden" id="quizResult">
+          <p class="handwritten quiz-result-title" id="quizResultTitle"></p>
+          <p id="quizResultText"></p>
+          <button class="btn btn-green" id="quizRestart">Пройти ещё раз</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ КНИГИ ============ -->
+    <section class="section" id="books">
+      <div class="section-head reveal">
+        <p class="handwritten section-kicker">что почитать</p>
+        <h2>Книжная полка</h2>
+      </div>
+
+      <div class="chips reveal" id="bookFilters">
+        <button class="chip active" data-age="all">Все</button>
+        <button class="chip" data-age="kids">Малышам</button>
+        <button class="chip" data-age="1-2">1–2 класс</button>
+        <button class="chip" data-age="3-4">3–4 класс</button>
+      </div>
+
+      <div class="books" id="booksGrid"></div>
+    </section>
+
+    <!-- ============ ДОМАШКА ============ -->
+    <section class="section section-paper" id="homework">
+      <div class="section-head reveal">
+        <p class="handwritten section-kicker">не забудь!</p>
+        <h2>Домашние задания</h2>
+      </div>
+
+      <div class="homework-list" id="homeworkList"></div>
+    </section>
+
+    <!-- ============ КАБИНЕТ УЧИТЕЛЯ (виден только админу) ============ -->
+    <section class="section admin-only" id="admin">
+      <div class="section-head">
+        <p class="handwritten section-kicker">только для учителей</p>
+        <h2>Кабинет учителя</h2>
+      </div>
+
+      <div class="demo-note">
+        <b>Демо-режим.</b> Данные хранятся только в этом браузере, а роли можно подделать.
+        Настоящие пользователи и защищённая админка появятся на этапе Django.
+      </div>
+
+      <div class="tabs" id="adminTabs">
+        <button class="tab active" data-tab="tabNew">Новое задание</button>
+        <button class="tab" data-tab="tabSubs">Сданные работы <span class="badge" id="subsBadge">0</span></button>
+        <button class="tab" data-tab="tabUsers">Пользователи</button>
+      </div>
+
+      <!-- Новое задание -->
+      <div class="tab-panel active" id="tabNew">
+        <form class="form" id="newTaskForm">
+          <div class="form-row">
+            <label>Предмет
+              <select name="subject" required>
+                <option>Математика</option>
+                <option>Русский язык</option>
+                <option>Окружающий мир</option>
+                <option>Чтение</option>
+                <option>Для малышей</option>
+              </select>
+            </label>
+            <label>Сдать до
+              <input type="date" name="deadline" required>
+            </label>
+          </div>
+          <label>Название
+            <input type="text" name="title" placeholder="Например: Таблица умножения на 3" required maxlength="80">
+          </label>
+          <label>Описание задания
+            <textarea name="text" rows="4" placeholder="Что нужно сделать" required maxlength="1000"></textarea>
+          </label>
+          <button class="btn btn-green" type="submit">Опубликовать задание</button>
+        </form>
+      </div>
+
+      <!-- Сданные работы -->
+      <div class="tab-panel" id="tabSubs">
+        <div id="subsList" class="subs-list"></div>
+      </div>
+
+      <!-- Пользователи и роли -->
+      <div class="tab-panel" id="tabUsers">
+        <form class="form form-inline" id="addUserForm">
+          <input type="text" name="name" placeholder="Имя нового пользователя" required maxlength="40">
+          <button class="btn btn-small btn-green" type="submit">Добавить</button>
+        </form>
+        <div id="usersList" class="users-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ ПОДВАЛ ============ -->
+  <footer class="footer">
+    <p class="handwritten footer-big">Учиться — это интересно!</p>
+    <p>© 2026 Класс Наили · nailateacher.tech</p>
+  </footer>
+
+  <!-- ============ ОКНО ВХОДА ============ -->
+  <div class="modal" id="loginModal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" data-close aria-label="Закрыть">×</button>
+      <h3>Вход в класс</h3>
+      <p class="muted">Введи своё имя. Если тебя ещё нет в списке, мы тебя добавим как ученика.</p>
+      <form class="form" id="loginForm">
+        <input type="text" name="name" placeholder="Например: Маша" required maxlength="40" autocomplete="off">
+        <button class="btn btn-green" type="submit">Войти</button>
+      </form>
+      <p class="muted small">Для демо: учитель с правами админа — <b>Наиля</b>.</p>
+    </div>
+  </div>
+
+  <!-- ============ ОКНО СДАЧИ ДОМАШКИ ============ -->
+  <div class="modal" id="submitModal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" data-close aria-label="Закрыть">×</button>
+      <h3 id="submitTitle">Сдать работу</h3>
+      <form class="form" id="submitForm">
+        <input type="hidden" name="taskId">
+        <label>Твоё имя
+          <input type="text" name="student" required maxlength="40">
+        </label>
+        <label>Ответ
+          <textarea name="answer" rows="5" placeholder="Напиши ответ здесь" required maxlength="2000"></textarea>
+        </label>
+        <button class="btn btn-green" type="submit">Отправить учителю</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Всплывающие уведомления -->
+  <div class="toasts" id="toasts"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

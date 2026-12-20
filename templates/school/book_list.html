@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Книжная полка{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with kicker="что почитать" title="Книжная полка" lead="Подборка книг по возрасту — от сказок до приключений." %}
+<section class="section section-tight">
+  <div class="chips reveal" data-filter-group="books">
+    <button class="chip active" data-filter="all">Все</button>
+    {% for value, label in ages %}<button class="chip" data-filter="{{ value }}">{{ label }}</button>{% endfor %}
+  </div>
+  <div class="books" data-filter-target="books">
+    {% for book in books %}{% include "school/_book_card.html" %}{% empty %}<div class="empty"><span>📚</span><p>Полка пока пустая.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
