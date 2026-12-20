@@ -6,6 +6,7 @@ staticfiles/
 
 # Служебное
 __pycache__/
+.cache/
 *.pyc
 .venv/
 venv/
