@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Мини-игры{% endblock %}
 {% block content %}
-{% include "partials/page_head.html" with kicker="поиграем?" title="Мини-игры" lead="Тренируем память и учимся считать." %}
+{% include "partials/page_head.html" with kicker="поиграем?" title="Мини-игры" lead="Тренируем память, считаем, собираем слова и играем на время." %}
 <section class="section section-tight">
   <div class="games">
     <div class="game reveal">
@@ -15,6 +15,41 @@
       <div class="count-items" id="countItems"></div>
       <div class="count-answers" id="countAnswers"></div>
       <p class="game-hint" id="countHint">Посчитай и нажми на правильное число</p>
+    </div>
+    <div class="game reveal">
+      <div class="game-top"><h3>⚖️ Больше или меньше</h3><span class="pill">Очки: <b id="compareScore">0</b></span></div>
+      <div class="compare-row">
+        <span class="compare-num" id="compareLeft"></span>
+        <span class="compare-sign" id="compareSign">?</span>
+        <span class="compare-num" id="compareRight"></span>
+      </div>
+      <div class="count-answers" id="compareAnswers">
+        <button class="btn btn-ghost" data-sign="&lt;" aria-label="Меньше">&lt;</button>
+        <button class="btn btn-ghost" data-sign="=" aria-label="Равно">=</button>
+        <button class="btn btn-ghost" data-sign="&gt;" aria-label="Больше">&gt;</button>
+      </div>
+      <p class="game-hint" id="compareHint" aria-live="polite">Какой знак поставить между числами?</p>
+    </div>
+    <div class="game reveal">
+      <div class="game-top"><h3>🔤 Собери слово</h3><span class="pill">Слов: <b id="wordScore">0</b></span></div>
+      <div class="word-picture" id="wordPicture"></div>
+      <div class="word-row" id="wordSlots"></div>
+      <div class="word-row" id="wordLetters"></div>
+      <button class="btn btn-sm btn-ghost" id="wordNext">Другое слово</button>
+      <p class="game-hint" id="wordHint" aria-live="polite">Нажимай на буквы по порядку</p>
+    </div>
+    <div class="game reveal">
+      <div class="game-top"><h3>⏱️ Математический спринт</h3><span class="pill">Очки: <b id="sprintScore">0</b></span></div>
+      <div class="sprint-time"><div class="sprint-time-bar" id="sprintBar"></div></div>
+      <div class="sprint-task" id="sprintTask">60 секунд</div>
+      <div class="count-answers" id="sprintAnswers"></div>
+      <button class="btn btn-dark" id="sprintStart">Старт!</button>
+      <p class="game-hint" id="sprintHint" aria-live="polite">Реши как можно больше примеров за минуту</p>
+    </div>
+    <div class="game reveal">
+      <div class="game-top"><h3>🔍 Найди лишнее</h3><span class="pill">Очки: <b id="oddScore">0</b></span></div>
+      <div class="odd-grid" id="oddGrid"></div>
+      <p class="game-hint" id="oddHint" aria-live="polite">Что не подходит к остальным?</p>
     </div>
   </div>
 </section>

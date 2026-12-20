@@ -505,7 +505,7 @@ input[type=file]::file-selector-button { margin-right: 12px; padding: 8px 14px; 
 @keyframes pop-in { from { opacity: 0; transform: scale(.85); } }
 
 /* ---------- 20. Игры ---------- */
-.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; }
 .game { padding: 28px; border-radius: var(--r-lg); background: var(--white); box-shadow: var(--card); text-align: center; }
 .game-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
 .game-top h3 { margin: 0; }
@@ -523,6 +523,41 @@ input[type=file]::file-selector-button { margin-right: 12px; padding: 8px 14px; 
 @keyframes drop { from { opacity: 0; transform: translateY(-24px) scale(.4); } }
 .count-answers { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
 .count-answers .btn { width: 72px; height: 72px; padding: 0; font: 700 28px var(--font-display); }
+.count-answers { flex-wrap: wrap; }
+.count-answers:empty { display: none; }
+.game-top { gap: 10px; text-align: left; }
+.game-top .pill { flex-shrink: 0; }
+
+/* Больше или меньше */
+.compare-row { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 120px; padding: 16px; border-radius: var(--r); background: var(--mint); }
+.compare-num { flex: 1; font: 700 clamp(30px, 9vw, 44px) var(--font-display); color: var(--ink); }
+.compare-sign { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--white); color: var(--ink); font: 700 28px var(--font-display); }
+
+/* Собери слово */
+.word-picture { font-size: 64px; line-height: 1.2; margin-bottom: 12px; }
+.word-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 48px; margin-bottom: 14px; }
+.word-cell { display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 2px dashed #A9C187; border-radius: 12px; background: var(--soft); color: var(--ink); font: 700 20px var(--font-display); cursor: pointer; transition: transform .3s var(--ease), background .25s; }
+.word-cell.letter { border: 0; background: var(--yellow); }
+.word-cell.letter:hover:not(:disabled) { transform: translateY(-3px); }
+.word-cell:disabled { cursor: default; }
+.word-cell.letter:disabled { opacity: .25; }
+.word-row.good .word-cell { border: 2px solid var(--ok); background: #DDF2E6; }
+.word-row.bad { animation: shake .45s; }
+.word-row.bad .word-cell { border-color: #D87878; background: #FCE8E8; }
+
+/* Математический спринт */
+.sprint-time { height: 10px; border-radius: 10px; background: var(--grid); overflow: hidden; }
+.sprint-time-bar { height: 100%; width: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--yellow), var(--peach-2)); }
+.sprint-task { display: grid; place-items: center; min-height: 100px; font: 700 34px var(--font-display); color: var(--ink); }
+
+/* Найди лишнее */
+.odd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.odd-item { min-height: 92px; padding: 0; border: 2px solid transparent; border-radius: var(--r); background: var(--lavender); font-size: 48px; line-height: 1; cursor: pointer; transition: transform .3s var(--ease), border-color .25s; }
+.odd-item:hover { transform: translateY(-3px); }
+.odd-item.good { background: #DDF2E6; border-color: var(--ok); }
+.odd-item.wrong { border-color: #D87878; animation: shake .45s; }
+.word-cell:focus-visible, .odd-item:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
 .btn.wrong { animation: shake .45s; --bg: var(--pink); }
 
 /* ---------- 21. Дневник и кабинет ---------- */
@@ -653,6 +688,16 @@ a.diary-row:hover { padding-left: 8px; }
   .stats { gap: 20px; }
   .stat b { font-size: 28px; }
   .kpis { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 380px) {   /* самые узкие телефоны: игры помещаются без переносов */
+  .game { padding: 22px 16px; }
+  .game-top h3 { font-size: 16px; }
+  .count-answers { gap: 8px; }
+  .count-answers .btn { width: 64px; height: 64px; font-size: 24px; }
+  .word-row { gap: 5px; }
+  .word-cell { width: 38px; height: 44px; }
+  .sprint-task { font-size: 28px; }
 }
 
 /* ---------- 26. Меньше движения — по просьбе пользователя ---------- */

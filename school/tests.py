@@ -12,7 +12,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Assignment, Material, Quiz, QuizAttempt, Submission
+from .models import Assignment, Book, Choice, Material, Question, Quiz, QuizAttempt, Submission
 from .roles import is_teacher, make_teacher
 
 
@@ -113,3 +113,16 @@ class SiteTests(TestCase):
         upload = SimpleUploadedFile("virus.exe", b"MZ", content_type="application/octet-stream")
         self.client.post(self.assignment.get_absolute_url(), {"answer": "", "file": upload})
         self.assertFalse(Submission.objects.exists())
+
+    def test_seed_demo_is_idempotent(self):
+        """Повторный запуск seed_demo ничего не дублирует (первый запуск — в setUp)."""
+        models = [Assignment, Book, Quiz, Question, Choice]
+        before = [m.objects.count() for m in models]
+        call_command("seed_demo", verbosity=0)
+        self.assertEqual([m.objects.count() for m in models], before)
+
+    def test_seed_questions_have_one_correct_answer(self):
+        for question in Question.objects.prefetch_related("choices"):
+            choices = list(question.choices.all())
+            self.assertEqual(sum(c.is_correct for c in choices), 1, question.text)
+            self.assertEqual(len({c.text for c in choices}), len(choices), question.text)
