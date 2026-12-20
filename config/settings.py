@@ -77,13 +77,30 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# База данных: SQLite — один файл db.sqlite3, для небольшого сайта этого достаточно.
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3"),
+# База данных. На сервере — PostgreSQL (DJANGO_DB_ENGINE=postgres в .env),
+# на своём компьютере — SQLite: один файл db.sqlite3, ничего настраивать не нужно.
+if os.environ.get("DJANGO_DB_ENGINE") == "postgres":
+    if not os.environ.get("POSTGRES_PASSWORD"):
+        raise RuntimeError("Задайте POSTGRES_PASSWORD в .env для работы с PostgreSQL")
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("POSTGRES_DB", "nailateacher"),
+            "USER": os.environ.get("POSTGRES_USER", "nailateacher"),
+            "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+            "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "CONN_MAX_AGE": 60,            # держим соединение минуту, а не открываем на каждый запрос
+            "CONN_HEALTH_CHECKS": True,    # если база перезапускалась — Django подключится заново
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3"),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

@@ -203,6 +203,7 @@ class Choice(models.Model):
     class Meta:
         verbose_name = "Вариант ответа"
         verbose_name_plural = "Варианты ответа"
+        ordering = ["id"]   # PostgreSQL без явного порядка может вернуть варианты вперемешку
 
     def __str__(self):
         return self.text

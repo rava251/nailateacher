@@ -70,6 +70,20 @@ python manage.py runserver
 1. Учитель регистрируется на сайте как обычный пользователь.
 2. Главный админ заходит в Кабинет → Пользователи и нажимает «Сделать учителем».
 
+## База данных
+
+| Где | База | Как включается |
+|---|---|---|
+| Свой компьютер | SQLite, файл `db.sqlite3` | сама, настраивать ничего не нужно |
+| Сервер | PostgreSQL | `DJANGO_DB_ENGINE=postgres` в `.env` |
+
+Параметры PostgreSQL тоже берутся из `.env`: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+`POSTGRES_HOST` (по умолчанию `127.0.0.1`) и `POSTGRES_PORT` (по умолчанию `5432`).
+Образец — в `.env.example`. Настоящий пароль хранится только в `.env` на сервере, в Git он не попадает.
+
+После изменения моделей (`school/models.py`) нужны две команды: `python manage.py makemigrations`
+создаёт файл миграции, `python manage.py migrate` применяет его к базе.
+
 ## Деплой на сервер
 
 Коротко (подробно разберём по шагам):
@@ -77,8 +91,19 @@ python manage.py runserver
 1. Код на сервере лежит в `/opt/nailateacher`, работает от отдельного пользователя `nailateacher`.
 2. `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 3. Создать `.env` по образцу `.env.example` (секретный ключ: `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`).
-4. `migrate`, `collectstatic`, `seed_demo`, `createsuperuser`.
-5. Служба: `deploy/nailateacher.service` → `/etc/systemd/system/`, затем `systemctl enable --now nailateacher`.
-6. Caddy: заменить блок сайта на `deploy/Caddyfile.snippet`, затем `systemctl reload caddy`.
+4. Создать в PostgreSQL роль и базу `nailateacher`, вписать их параметры в `.env`.
+5. `migrate`, `collectstatic`, `seed_demo`, `createsuperuser`.
+6. Служба: `deploy/nailateacher.service` → `/etc/systemd/system/`, затем `systemctl enable --now nailateacher`.
+7. Caddy: заменить блок сайта на `deploy/Caddyfile.snippet`, затем `systemctl reload caddy`.
 
-Не забывай делать резервные копии `db.sqlite3` и папки `media/`: в них все задания и работы учеников.
+### Резервные копии
+
+Регулярно копируй базу и папку `media/`: в них все задания и работы учеников. На сервере, от root:
+
+```bash
+mkdir -p /root/backups
+# база PostgreSQL
+sudo -u postgres pg_dump -Fc nailateacher > /root/backups/nailateacher-$(date +%F-%H%M).dump
+# загруженные файлы
+tar -czf /root/backups/media-$(date +%F-%H%M).tar.gz -C /opt/nailateacher media
+```
